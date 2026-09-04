@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "createdAt": "2026-09-03T18:02:52.777Z",
+        "reason": "User confirmed Helvetica (Helvetica World) is intentional for the login label + tagline"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "app/globals.css"
+        ],
+        "createdAt": "2026-09-03T18:24:44.571Z",
+        "reason": "globals.css defines the brand @font-face families (Peace Sans + user-confirmed Helvetica World); font choices here are intentional"
+      }
+    ]
+  }
+}

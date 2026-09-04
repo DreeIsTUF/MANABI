@@ -1,0 +1,213 @@
+// JLPT Exam Portal — production database (Phase 1)
+// Shapes mirror lib/types.ts so component/data logic stays stable as the source
+// of data moves from lib/mock.ts to the database.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  // Runtime queries go through the connection pooler (Supabase 6543 /
+  // Neon -pooler): serverless opens a connection per invocation, and a whole
+  // class starting an exam at once exhausts the direct endpoint.
+  url      = env("DATABASE_URL")
+  // Migrations need a real session — the transaction pooler can't run DDL.
+  // Falls back to DATABASE_URL when unset, which is fine for a direct-only dev
+  // database.
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  admin
+  teacher
+  student
+}
+
+enum Level {
+  N5
+  N4
+  N3
+  N2
+  N1
+}
+
+enum Category {
+  HIRAGANA
+  KATAKANA
+  KANJI
+  JLPT
+}
+
+enum QuestionType {
+  vocab
+  grammar
+  reading
+  listening
+}
+
+enum ExamStatus {
+  draft
+  published
+  closed
+}
+
+enum AttemptStatus {
+  in_progress
+  submitted
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  active       Boolean  @default(true) // account enabled (mock shape)
+  createdAt    DateTime @default(now())
+
+  templates Template[] @relation("TemplateCreatedBy")
+  questions Question[] @relation("QuestionCreatedBy")
+  exams     Exam[]     @relation("ExamPublishedBy")
+  attempts  Attempt[]  @relation("AttemptStudent")
+}
+
+model Template {
+  id          String   @id @default(cuid())
+  level       Level
+  category    Category @default(JLPT)
+  name        String
+  createdById String
+  createdAt   DateTime @default(now())
+
+  createdBy User      @relation("TemplateCreatedBy", fields: [createdById], references: [id])
+  sections  Section[]
+  exams     Exam[]
+}
+
+model Section {
+  id               String       @id @default(cuid())
+  templateId       String
+  name             String
+  order            Int
+  timeLimitMinutes Int
+  questionCount    Int
+  passThreshold    Int
+  maxPoints        Int // kept from mock shape so section scoring stays unchanged
+  questionType     QuestionType
+
+  template             Template              @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  examSectionQuestions ExamSectionQuestion[]
+  attemptSectionScores AttemptSectionScore[]
+  currentForAttempts   Attempt[]             @relation("AttemptCurrentSection")
+
+  @@index([templateId])
+}
+
+model Question {
+  id                String       @id @default(cuid())
+  level             Level
+  category          Category     @default(JLPT)
+  sectionType       QuestionType
+  createdById       String
+  promptText        String
+  promptAudioScript String?
+  passage           String? // reading-section passage (mock shape)
+  options           Json // exactly 4 option strings
+  correctOptionIndex Int
+  points            Int     @default(4) // per-question points (mock shape)
+  playLimit         Int?
+
+  createdBy            User                  @relation("QuestionCreatedBy", fields: [createdById], references: [id])
+  examSectionQuestions ExamSectionQuestion[]
+  attemptAnswers       AttemptAnswer[]
+
+  @@index([level, sectionType])
+}
+
+model Exam {
+  id            String     @id @default(cuid())
+  templateId    String
+  publishedById String
+  title         String
+  category      Category   @default(JLPT)
+  status        ExamStatus @default(draft)
+  assignedClass String     @default("") // kept from mock shape
+  window        String? // human availability window (mock shape)
+  publishedAt   DateTime?
+  createdAt     DateTime   @default(now())
+
+  template      Template              @relation(fields: [templateId], references: [id])
+  publishedBy   User                  @relation("ExamPublishedBy", fields: [publishedById], references: [id])
+  sectionQuestions ExamSectionQuestion[]
+  attempts      Attempt[]
+
+  @@index([status])
+  @@index([category])
+}
+
+// Join table: which questions fill which section slots for a given exam.
+model ExamSectionQuestion {
+  id         String @id @default(cuid())
+  examId     String
+  sectionId  String
+  questionId String
+  order      Int
+
+  exam     Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  section  Section  @relation(fields: [sectionId], references: [id])
+  question Question @relation(fields: [questionId], references: [id])
+
+  @@unique([examId, sectionId, questionId])
+  @@index([examId])
+}
+
+model Attempt {
+  id                  String        @id @default(cuid())
+  examId              String
+  studentId           String
+  status              AttemptStatus @default(in_progress)
+  startedAt           DateTime      @default(now())
+  submittedAt         DateTime?
+  currentSectionId    String?
+  currentSectionStartedAt DateTime? // server clock: when the active section's timer started
+  currentSectionDeadline  DateTime? // server clock: when the active section ends
+  tabSwitchCount      Int           @default(0)
+  fullscreenExitCount Int           @default(0)
+
+  exam           Exam                  @relation(fields: [examId], references: [id])
+  student        User                  @relation("AttemptStudent", fields: [studentId], references: [id])
+  currentSection Section?              @relation("AttemptCurrentSection", fields: [currentSectionId], references: [id])
+  answers        AttemptAnswer[]
+  sectionScores  AttemptSectionScore[]
+
+  @@index([examId])
+  @@index([studentId])
+}
+
+model AttemptAnswer {
+  id                  String  @id @default(cuid())
+  attemptId           String
+  questionId          String
+  selectedOptionIndex Int
+  isCorrect           Boolean
+
+  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id])
+
+  @@unique([attemptId, questionId])
+}
+
+model AttemptSectionScore {
+  id        String  @id @default(cuid())
+  attemptId String
+  sectionId String
+  score     Int
+  maxScore  Int
+  passed    Boolean
+
+  attempt Attempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  section Section @relation(fields: [sectionId], references: [id])
+
+  @@unique([attemptId, sectionId])
+}

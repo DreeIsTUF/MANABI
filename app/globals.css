@@ -1,0 +1,356 @@
+@import "tailwindcss";
+
+/* ---- Brand fonts (self-hosted; drop files in /public/fonts) ----
+   If the files are absent the browser silently falls back to the next
+   family in the stacks defined on --font-brand / --font-helv below. */
+@font-face {
+  font-family: "Peace Sans";
+  src:
+    url("/fonts/PeaceSans.woff2") format("woff2"),
+    url("/fonts/PeaceSans.woff") format("woff"),
+    url("/fonts/PeaceSans.otf") format("opentype"),
+    url("/fonts/PeaceSans.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Helvetica World";
+  src:
+    url("/fonts/HelveticaWorld.woff2") format("woff2"),
+    url("/fonts/HelveticaWorld.woff") format("woff"),
+    url("/fonts/HelveticaWorld.otf") format("opentype"),
+    url("/fonts/HelveticaWorld.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================================
+   MANABI — JLPT Portal · Modern EdTech design system
+   Indigo primary, emerald success, slate neutrals, white cards.
+   Token names are kept stable; values define the professional look.
+   ============================================================ */
+
+@theme {
+  /* Surfaces & neutrals — dashboards: off-white page, white cards */
+  --color-canvas: #f7f6f2; /* dashboard page background (off-white) */
+  --color-washi: #ffffff; /* card / panel / table-row surface */
+  --color-washi-deep: #f0eee7; /* subtle hover / stripe on white */
+  --color-washi-edge: #eef1ff; /* faint primary tint */
+
+  /* Navy sidebar / nav */
+  --color-navy: #141b3c; /* sidebar / nav background */
+  --color-navy-active: #2e3e7a; /* active nav item background */
+  --color-on-navy: #f5f7fa; /* text/icons on navy (active) */
+  --color-on-navy-muted: #8891b0; /* inactive nav text/icons on navy */
+
+  /* Primary — sapphire */
+  --color-indigo: #3d5afe; /* primary actions, links, active states */
+  --color-indigo-ink: #2e45d6; /* primary hover/pressed */
+  --color-indigo-haze: #6b7dff; /* muted primary accent */
+  --color-indigo-wash: #eceeff; /* light primary tint (chips, fills) */
+
+  /* Text on light surfaces */
+  --color-sumi: #1b2340; /* headings / primary text */
+  --color-sumi-soft: #5a6178; /* secondary text / body */
+  --color-sumi-faint: #7a8099; /* muted — labels / captions / timestamps */
+
+  /* Semantic */
+  --color-hanko: #a8433c; /* error / fail / critical timer / destructive */
+  --color-hanko-deep: #8f3832;
+  --color-matcha: #3e8a67; /* success / pass */
+  --color-matcha-deep: #2f6b4f; /* success text on light */
+  --color-kinari: #9c7a2f; /* gold accent — level/achievement tags only */
+
+  /* Lines */
+  --color-line: #e8e6df; /* card hairline border */
+  --color-line-strong: #dad7ce; /* input border */
+
+  /* Fonts — bound to next/font CSS variables in layout.tsx */
+  --font-display: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+  /* Brand fonts (login): MANABI = Peace Sans; labels/tagline = Helvetica World */
+  --font-brand: "Peace Sans", "Arial Black", var(--font-inter), system-ui, sans-serif;
+  --font-helv: "Helvetica World", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  --radius-sq: 10px;
+}
+
+/* ---- Base ---- */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  /* Dashboards: flat off-white canvas (login paints its own fixed background). */
+  background-color: var(--color-canvas);
+  color: var(--color-sumi);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-indigo) 20%, transparent);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Visible keyboard focus everywhere (a11y floor) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-indigo);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ============================================================
+   Backdrop — faint dot grid for auth / section-intro grounds
+   ============================================================ */
+.paper-grid {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-sumi) 7%, transparent) 1px,
+    transparent 1.4px
+  );
+  background-size: 22px 22px;
+}
+.paper-grid-lg {
+  background-size: 30px 30px;
+}
+
+/* ============================================================
+   Section chip — clean rounded tile framing a kanji/label
+   (replaces the manuscript "genkō" cell; kept class name)
+   ============================================================ */
+.genko-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--color-indigo-wash);
+  color: var(--color-indigo);
+}
+
+/* ============================================================
+   Question navigator tile — one per exam question
+   ============================================================ */
+.q-square {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-sumi-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease,
+    box-shadow 160ms ease;
+}
+.q-ink {
+  display: none; /* fill is handled by the tile background now */
+}
+.q-square[data-state="answered"] {
+  background: var(--color-indigo);
+  border-color: var(--color-indigo);
+  color: #fff;
+}
+.q-square[data-state="current"] {
+  border-color: var(--color-indigo);
+  background: var(--color-indigo-wash);
+  color: var(--color-indigo-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-indigo) 22%, transparent);
+}
+.q-square[data-state="flagged"] {
+  border-color: var(--color-kinari);
+  color: var(--color-kinari);
+  background: color-mix(in srgb, var(--color-kinari) 10%, #fff);
+}
+
+/* ============================================================
+   Badges — level chip / pass-fail marker (kept class names)
+   ============================================================ */
+.hanko {
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 8px;
+  text-align: center;
+}
+.hanko-pass {
+  color: var(--color-matcha-deep);
+  background: color-mix(in srgb, var(--color-matcha) 14%, #fff);
+}
+.hanko-fail {
+  color: var(--color-hanko-deep);
+  background: color-mix(in srgb, var(--color-hanko) 12%, #fff);
+}
+
+/* ---- Card surface — flat white with hairline border ---- */
+.ledger {
+  background: var(--color-washi);
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+}
+.hairline {
+  border-color: var(--color-line);
+}
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  padding: 0.5625rem 1rem;
+  border-radius: var(--radius-sq);
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease,
+    box-shadow 150ms ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Touch input: hold every button to the 44px minimum tap target. Only the
+   login and practice flows are used on phones, but the rule is pointer-based
+   rather than route-based so nothing can slip through. */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 2.75rem;
+  }
+}
+.btn-primary {
+  background: var(--color-indigo);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(61, 90, 254, 0.25);
+}
+.btn-primary:not(:disabled):hover {
+  background: var(--color-indigo-ink);
+}
+.btn-ghost {
+  background: var(--color-washi);
+  color: var(--color-sumi);
+  border-color: var(--color-line-strong);
+}
+.btn-ghost:not(:disabled):hover {
+  background: var(--color-washi-deep);
+  border-color: var(--color-sumi-faint);
+}
+.btn-danger {
+  background: var(--color-hanko);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(225, 29, 72, 0.25);
+}
+.btn-danger:not(:disabled):hover {
+  background: var(--color-hanko-deep);
+}
+
+/* ---- Inputs — frosted glass ----
+   In @layer components so width/size utilities (w-16, w-20…) compose over it
+   instead of losing to this class's `width: 100%`. */
+@layer components {
+  .field {
+    width: 100%;
+    background: var(--color-washi);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-sq);
+    padding: 0.5625rem 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--color-sumi);
+    transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+  }
+  .field::placeholder {
+    color: var(--color-sumi-faint);
+  }
+  .field:focus {
+    outline: none;
+    background: var(--color-washi);
+    border-color: var(--color-indigo);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-indigo) 18%, transparent);
+  }
+}
+
+/* ---- Autofill on the login's dark glass ----
+   Chrome paints an opaque autofill background *inside* the control, which
+   punches a white rectangle out of the glass row and leaves dark-on-dark text.
+   background-color can't be overridden on an autofilled control, so: clip the
+   painted background to the glyphs (nothing left to see), force the text and
+   caret light, and park the background transition far enough out that the
+   highlight never animates in. Dashboard fields are white already, so this is
+   scoped to the login. */
+/* The login wraps each control in a bordered row that lights up on
+   focus-within, so the control's own outline draws a second box inside the
+   first. Drop it here only — the row's border + ring is the focus indicator,
+   so the keyboard-focus floor above is still met. (Tailwind's outline-none
+   can't do this: the rule above is unlayered and so outranks utilities.) */
+.field-glass:focus,
+.field-glass:focus-visible {
+  outline: none;
+}
+
+.field-glass:-webkit-autofill,
+.field-glass:-webkit-autofill:hover,
+.field-glass:-webkit-autofill:focus,
+.field-glass:-webkit-autofill:active {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 600000s 0s;
+}
+
+/* Text tints */
+.text-secondary {
+  color: var(--color-sumi-soft);
+}
+.text-tertiary {
+  color: var(--color-sumi-faint);
+}
+
+.tategaki {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.15em;
+}
+
+/* Timer pulse in the final minute */
+@keyframes timer-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.timer-critical {
+  color: var(--color-hanko);
+  animation: timer-pulse 1s ease-in-out infinite;
+}
+
+/* One authored entrance */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
