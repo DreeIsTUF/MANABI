@@ -39,8 +39,8 @@
 | Database                | PostgreSQL                           |
 | Backend Platform        | Supabase                             |
 | Caching / Rate Limiting | Redis                                |
-| Styling                 | CSS / [Add actual styling framework] |
-| Deployment              | [Add actual hosting platform]        |
+| Styling                 | CSS                                  |
+| Deployment              | Vercel                                      |
 
 ## Architecture Overview
 
